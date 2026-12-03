@@ -1,0 +1,17 @@
+name: spinraster-260
+services:
+  workbench:
+    build: .
+    image: spinraster:260
+    network_mode: bridge
+    init: true
+    ports:
+      - "127.0.0.1:${SPINRASTER_HOST_PORT:-20660}:8080"
+    environment:
+      SPINRASTER_DATA: /data
+      OPENBLAS_NUM_THREADS: '1'
+    volumes:
+      - measurements:/data
+volumes:
+  measurements:
+    name: ${SPINRASTER_VOLUME:-spinraster-260-data}
