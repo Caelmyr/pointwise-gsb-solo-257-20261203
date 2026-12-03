@@ -1,0 +1,136 @@
+{
+  "base": "http://127.0.0.1:20660",
+  "uploads": {
+    "c07-r14-b60.zip": {
+      "id": "scan-600506b90551619b27084644db7f",
+      "sha256": "600506b90551619b27084644db7f790a0ece28e720851ee0b55491865769dc5a",
+      "visit": "c07-r14-b60",
+      "newly_stored": true
+    },
+    "c07-r14-b180.zip": {
+      "id": "scan-c98a40d1eea28162b7294d854404",
+      "sha256": "c98a40d1eea28162b7294d8544045c7a6ab4ad3c082226629c3cdf55160f762a",
+      "visit": "c07-r14-b180",
+      "newly_stored": true
+    },
+    "c07-r29-b60.zip": {
+      "id": "scan-c2e1505bb46ea7feaff137bcff56",
+      "sha256": "c2e1505bb46ea7feaff137bcff564aba1198615e02d711db416c631d14481a82",
+      "visit": "c07-r29-b60",
+      "newly_stored": true
+    },
+    "c07-r29-b180.zip": {
+      "id": "scan-9d0c4ad2378ed67b720a1d0c4daf",
+      "sha256": "9d0c4ad2378ed67b720a1d0c4daff638af930b7118ca8ff4ec8445debc8a6729",
+      "visit": "c07-r29-b180",
+      "newly_stored": true
+    },
+    "gel-s17.zip": {
+      "id": "scan-87fe6b2f7a1e4442d5af52b50367",
+      "sha256": "87fe6b2f7a1e4442d5af52b503677a2358015c7649cbc5f76cda600ebe9ba8a5",
+      "visit": "gel-s17",
+      "newly_stored": true
+    },
+    "gel-s26.zip": {
+      "id": "scan-17aa7598c8a87a227fd852ad60b4",
+      "sha256": "17aa7598c8a87a227fd852ad60b49fe7c6ba7e06d22e772bc826a8346c8ce126",
+      "visit": "gel-s26",
+      "newly_stored": true
+    },
+    "gel-s41.zip": {
+      "id": "scan-eb0d7a4b3e8f353fec55b2ed627b",
+      "sha256": "eb0d7a4b3e8f353fec55b2ed627b9486b37f88f5bc09e06ee9b7cb5c8fcd742f",
+      "visit": "gel-s41",
+      "newly_stored": true
+    }
+  },
+  "runs": {
+    "bw_r14": "run-6fd1f5ca6056d7365a1c76e20247",
+    "bw_r29": "run-8f1baa7760f07d907a2f8486ed52",
+    "cnr_r14_b60": "run-de36391a8d5c56738c5a3c4dbdef",
+    "cnr_r14_b180": "run-eaa2d0933e6d60f4b9d51e1a6daf",
+    "cnr_r29_b60": "run-de863e42cdadd0b4fa624a6ad352",
+    "cnr_r29_b180": "run-b2a61d0595404060c8fa1203152f",
+    "survey_r14_b60": "run-b4333c379dc1885785d076277353",
+    "survey_r14_b180": "run-0b619e5676d595b1c595b58071a4",
+    "survey_r29_b60": "run-dff1b0d54dc6aee1a4c4e3f2cc6e",
+    "survey_r29_b180": "run-ca7b4b959300e2e6911bc0caaaa2",
+    "gel_s17_e0": "run-3eb527eebc9272ac8e1f9de26706",
+    "gel_s17_e1": "run-99dd50184a4d6ea1971bc715ead1",
+    "gel_s26_e0": "run-1588fc118193e0a04d31e3e824bb",
+    "gel_s26_e1": "run-2e59e47da1b139f6435770520cea",
+    "gel_s41_e0": "run-3d9269ba308e95027204e532e748"
+  },
+  "findings": {
+    "f1": {
+      "id": "finding-1b052692d0d47db722e6e29b6691",
+      "title": "C07-r14 60↔180带宽联读：L强R弱，定位课选定180档达标",
+      "run_id": "run-6fd1f5ca6056d7365a1c76e20247",
+      "note_len": 818,
+      "reproduce": {
+        "verified": true,
+        "fingerprint": "6fd1f5ca6056d7365a1c76e20247159170641161536c0e1c89b735187416212f"
+      }
+    },
+    "f2": {
+      "id": "finding-941fc41d38ea3735d8e199c8ad75",
+      "title": "C07-r29 60↔180带宽联读：R强L弱，定位课选定180档；b60与r14字节同源",
+      "run_id": "run-8f1baa7760f07d907a2f8486ed52",
+      "note_len": 797,
+      "reproduce": {
+        "verified": true,
+        "fingerprint": "8f1baa7760f07d907a2f8486ed5290f40a5275bba9382f7ec671e7a8ba6e804f"
+      }
+    },
+    "f3": {
+      "id": "finding-875c2d3b8fa52f5266cbfafa8e94",
+      "title": "低对比课带宽选型：60档CNR2.38达标选用；180档1.60不足，低对比项须另扫60",
+      "run_id": "run-de36391a8d5c56738c5a3c4dbdef",
+      "note_len": 592,
+      "reproduce": {
+        "verified": true,
+        "fingerprint": "de36391a8d5c56738c5a3c4dbdef4d1c219dca0553a747d7d21b7ddf14004c30"
+      }
+    },
+    "f4": {
+      "id": "finding-142240ef2174be3b96e8654d7ab1",
+      "title": "凝胶回件gel-s17：增益校正后53/10ms保留率0.889≥0.75，CNR达标→确认低对比用途",
+      "run_id": "run-3eb527eebc9272ac8e1f9de26706",
+      "note_len": 744,
+      "reproduce": {
+        "verified": true,
+        "fingerprint": "3eb527eebc9272ac8e1f9de267069970721fb74a10eb54fe4402fc92bf571337"
+      }
+    },
+    "f5": {
+      "id": "finding-91309941f5814fa9071ca6992bf0",
+      "title": "凝胶回件gel-s26：回波间增益×1.48，校正后保留率0.575<0.75→实测不足退回",
+      "run_id": "run-1588fc118193e0a04d31e3e824bb",
+      "note_len": 596,
+      "reproduce": {
+        "verified": true,
+        "fingerprint": "1588fc118193e0a04d31e3e824bb7859b93660e6f208c70622f19fb61adf1973"
+      }
+    },
+    "f6": {
+      "id": "finding-118eeb902171d529b39532023078",
+      "title": "凝胶回件gel-s41：缺53ms有效回波（仅10ms单回波）→挂起待补",
+      "run_id": "run-3d9269ba308e95027204e532e748",
+      "note_len": 583,
+      "reproduce": {
+        "verified": true,
+        "fingerprint": "3d9269ba308e95027204e532e748b7ec7bf4d0863e135b37b93ab6d137d56e95"
+      }
+    },
+    "f0_master": {
+      "id": "finding-007ad179c95cba22acac9c86d2fc",
+      "title": "C07×257 总台账：定位选180达标；低对比选60(CNR2.38)；凝胶s17确认/s26退回/s41挂起",
+      "run_id": "run-8f1baa7760f07d907a2f8486ed52",
+      "note_len": 543,
+      "reproduce": {
+        "verified": true,
+        "fingerprint": "8f1baa7760f07d907a2f8486ed5290f40a5275bba9382f7ec671e7a8ba6e804f"
+      }
+    }
+  }
+}
