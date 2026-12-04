@@ -117,6 +117,172 @@ const number = value => Number.isFinite(value) ? new Intl.NumberFormat("en-US", 
   maximumFractionDigits: Math.abs(value) < 1 ? 5 : 3
 }).format(value) : "—";
 
+const fixed = (value, digits = 4) => Number.isFinite(value) ? value.toFixed(digits) : "—";
+const signed = value => Number.isFinite(value) ? (value >= 0 ? "+" : "") + value.toFixed(4) : "—";
+
+function cell(row, text, head = false) {
+  const item = document.createElement(head ? "th" : "td");
+  item.textContent = text;
+  row.append(item);
+  return item;
+}
+
+function makeTable(head, rows) {
+  const table = document.createElement("table");
+  const top = document.createElement("tr");
+  for (const name of head) cell(top, name, true);
+  table.append(top);
+  for (const values of rows) {
+    const line = document.createElement("tr");
+    for (const value of values) cell(line, value);
+    table.append(line);
+  }
+  return table;
+}
+
+function chamberCard(title, labelled) {
+  const card = document.createElement("div");
+  card.className = "chamber-card";
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  if (labelled !== undefined) {
+    heading.append(" ");
+    const tag = document.createElement("span");
+    tag.className = labelled ? "outcome-label" : "outcome-held";
+    tag.textContent = labelled ? "LABEL" : "HOLD";
+    heading.append(tag);
+  }
+  card.append(heading);
+  return card;
+}
+
+function note(card, text) {
+  const line = document.createElement("p");
+  line.className = "chamber-note";
+  line.textContent = text;
+  card.append(line);
+}
+
+function renderMainChambers(panel, dual) {
+  const title = document.createElement("h2");
+  title.textContent = "Dual-chamber work-card reading";
+  panel.append(title);
+  for (const [name, chamber] of Object.entries(dual.chambers)) {
+    const card = chamberCard(`Chamber ${name} · ${chamber.region.pixels} px · field ${chamber.work_card_field_hz[0]}…${chamber.work_card_field_hz[1]} Hz · R ${chamber.reference_rate_s_inv} s⁻¹`);
+    const rows = chamber.branches.map(branch => [
+      `${fixed(branch.field_hz_start, 0)}…${fixed(branch.field_hz_end, 0)}`,
+      fixed(branch.b_fraction_at_best),
+      `${fixed(branch.b_fraction_range[0], 3)}…${fixed(branch.b_fraction_range[1], 3)}`,
+      fixed(branch.min_relative_residual, 4)]);
+    card.append(makeTable(["branch field Hz", "B fraction", "fraction range", "min residual"], rows));
+    note(card, `${chamber.compatible_branch_count} branch(es) of the six echoes within relative residual ≤ ${dual.chambers[name].relative_residual_tolerance}.`);
+    panel.append(card);
+  }
+  const foot = document.createElement("p");
+  foot.className = "chamber-note";
+  foot.textContent = dual.reading_note;
+  panel.append(foot);
+}
+
+const OUTCOME_TEXT = {
+  label: "unique composition label",
+  two_explanations: "two explanations remain",
+  echoes_unreadable: "witness echoes unreadable",
+  no_compatible_branch: "no compatible branch",
+  not_evaluated: "not evaluated",
+};
+
+function renderWitnessChambers(panel, review) {
+  const title = document.createElement("h2");
+  const seconds = review.witness.echo_seconds.map(s => (s * 1e3).toFixed(2)).join("/");
+  title.textContent = review.pairing === "paired"
+    ? `Two-echo witness review · batch ${review.batch} · timing ${review.witness.receive_timing} at ${seconds} ms`
+    : `Two-echo witness review held · ${review.suspend_reason}`;
+  panel.append(title);
+  for (const [name, chamber] of Object.entries(review.chambers)) {
+    const labelled = chamber.outcome === "label";
+    const card = chamberCard(`Chamber ${name} — ${OUTCOME_TEXT[chamber.outcome] || chamber.outcome}`, labelled);
+    if (chamber.outcome === "not_evaluated") {
+      note(card, review.suspend_detail || "The pairing was suspended before chamber reading.");
+      panel.append(card);
+      continue;
+    }
+    if (labelled) note(card, `B fraction label ${fixed(chamber.label_b_fraction)} · field ${fixed(chamber.label_field_hz, 0)} Hz`);
+    note(card, `observed Δφ ${signed(chamber.observed_phase_difference_rad)} rad · echo medians ${chamber.witness_median_magnitude_per_echo.map(v => fixed(v, 3)).join(" / ")} (floor ${chamber.witness_median_floor})`);
+    const rows = (chamber.branches || []).map(branch => [
+      `${fixed(branch.best_field_hz, 0)} Hz`,
+      fixed(branch.b_fraction_at_best),
+      signed(branch.replayed_phase_difference_rad),
+      signed(branch.circular_phase_difference_rad),
+      branch.compatible === undefined ? "—" : (branch.compatible ? "kept" : "eliminated")]);
+    if (rows.length) card.append(makeTable(["branch", "B fraction", "replayed Δφ", "Δ diff rad", "decision"], rows));
+    if (chamber.explanation) note(card, chamber.explanation);
+    panel.append(card);
+  }
+  for (const line of review.handover || []) {
+    const item = document.createElement("p");
+    item.className = "chamber-note";
+    item.textContent = line;
+    panel.append(item);
+  }
+}
+
+function renderChambers(details) {
+  const panel = get("chambers");
+  panel.replaceChildren();
+  if (details.dual_chamber) renderMainChambers(panel, details.dual_chamber);
+  if (details.dual_chamber_witness) renderWitnessChambers(panel, details.dual_chamber_witness);
+}
+
+function renderShiftReview(result) {
+  const panel = get("shift-result");
+  panel.replaceChildren();
+  const title = document.createElement("h2");
+  title.textContent = `Off-shift timing review · batch ${result.batch} · main scan ${result.main_scan.visit}`;
+  panel.append(title);
+  for (const timing of result.timings) {
+    const seconds = timing.echo_seconds.map(s => (s * 1e3).toFixed(2)).join("/");
+    const card = chamberCard(`${timing.receive_timing} at ${seconds} ms · ${timing.visit}`);
+    for (const [name, chamber] of Object.entries(timing.chambers)) {
+      const label = chamber.outcome === "label" ? ` — label B fraction ${fixed(chamber.label_b_fraction)}` : "";
+      note(card, `chamber ${name}: ${OUTCOME_TEXT[chamber.outcome] || chamber.outcome}${label}`);
+    }
+    panel.append(card);
+  }
+  if (result.timings_not_in_library.length) {
+    const missing = document.createElement("p");
+    missing.className = "chamber-note";
+    missing.textContent = `Listed timing(s) not in the library: ${result.timings_not_in_library.join(", ")}.`;
+    panel.append(missing);
+  }
+  const foot = document.createElement("p");
+  foot.className = "chamber-note";
+  foot.textContent = "Only the adopted pair can certify this batch off-shift; the unselected listed timing pair cannot substitute.";
+  panel.append(foot);
+}
+
+function renderAliquot(result) {
+  const panel = get("aliquot-result");
+  panel.replaceChildren();
+  const verdict = document.createElement("div");
+  verdict.className = `verdict ${result.verdict}`;
+  verdict.textContent = `${result.verdict.toUpperCase()} — ${result.reason}`;
+  panel.append(verdict);
+  const rows = Object.entries(result.portions).map(([name, portion]) => [
+    name,
+    portion.status,
+    portion.b_fraction === undefined ? "—" : fixed(portion.b_fraction),
+    portion.difference_from_label === undefined ? "—" : signed(portion.difference_from_label)]);
+  panel.append(makeTable(["portion", "status", "B fraction", "Δ from label"], rows));
+  const provenance = document.createElement("p");
+  provenance.className = "chamber-note";
+  provenance.textContent = `label ${fixed(result.label_b_fraction)} ± ${result.tolerance} · chamber ${result.chamber} · batch ${result.batch} · ` +
+    `reads ${result.provenance.scan_group ?? "?"}/${result.provenance.port ?? "?"} · ` +
+    `batch match ${result.provenance.matches_label_batch ? "yes" : "no"} · chamber match ${result.provenance.matches_label_chamber ? "yes" : "no"}`;
+  panel.append(provenance);
+}
+
+
 function renderFacts(details) {
   const list = get("facts");
   list.replaceChildren();
@@ -149,11 +315,15 @@ function display(result) {
   show("layer-tools", true);
   show("save-form", true);
   show("saved-actions", false);
+  show("aliquot-panel", false);
+  get("aliquot-result").replaceChildren();
+  get("shift-result").replaceChildren();
   get("finding-name").value = summary.operation.title;
   const report = get("report");
   report.href = `/api/results/${result.id}/report.json`;
   show("report", true);
   renderFacts(summary.details);
+  renderChambers(summary.details);
   selectLayer();
 }
 
@@ -200,6 +370,9 @@ function setFinding(finding) {
   model.finding = finding;
   get("evidence").href = `/api/findings/${finding.id}/evidence.zip`;
   show("saved-actions", true);
+  const labelled = Boolean(model.measurement?.result?.details?.dual_chamber_witness);
+  show("aliquot-panel", labelled);
+  get("aliquot-result").replaceChildren();
 }
 
 async function loadFinding(id) {
@@ -284,6 +457,35 @@ listen("library-open", "click", async () => {
   await openLocalFindings();
   get("library").showModal();
 });
+listen("shift-review", "click", async () => {
+  const original = get("primary").value;
+  if (!original) throw new Error("Select the FV19 six-echo main scan first.");
+  const result = await post("/api/shift-review", { source_id: original });
+  renderShiftReview(result);
+  announce("Off-shift timing review ready.");
+});
+listen("aliquot-check", "click", async () => {
+  if (!model.finding) throw new Error("Save the witness finding before checking repackaged portions.");
+  const manual = get("aliquot-reads").value.trim();
+  let body;
+  if (manual) {
+    try { body = JSON.parse(manual); } catch { throw new Error("Raw reads must be a valid JSON object with scan_group, port and reads."); }
+  } else {
+    body = { packet: get("aliquot-packet").value };
+  }
+  const result = await post(`/api/findings/${model.finding.id}/aliquot-check`, body);
+  renderAliquot(result);
+});
+
+async function loadPackets() {
+  const select = get("aliquot-packet");
+  select.replaceChildren();
+  try {
+    const data = await api("/api/aliquot-packets");
+    for (const packet of data.packets) addOption(select, packet.packet, `${packet.packet} · ${packet.scan_group}`);
+    if (!data.packets.length) addOption(select, "", "No packet list — enter raw reads");
+  } catch { addOption(select, "", "Packet list unavailable"); }
+}
 listen("restore-form", "submit", async e => {
   e.preventDefault();
   const action = e.submitter.id === "restore-exchange" ? "restore" : "check";
@@ -300,5 +502,6 @@ listen("restore-form", "submit", async e => {
     model.scenes = material.observations;
     installOptions();
     await refreshOriginals();
+    await loadPackets();
   } catch (error) { announce(error.message, true); }
 })();

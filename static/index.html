@@ -52,6 +52,7 @@
           <textarea id="options" spellcheck="false" rows="6">{}</textarea>
         </details>
         <button type="button" class="accent wide" id="run">Run measurement</button>
+        <button type="button" class="secondary wide" id="shift-review">Try listed off-shift timings</button>
       </section>
     </aside>
     <main>
@@ -79,12 +80,24 @@
         <div class="section-heading"><h2>Evidence</h2><a id="report" hidden>Full JSON report</a></div>
         <div id="source-summary" class="summary"></div>
         <div id="facts"></div>
+        <div id="chambers"></div>
+        <div id="shift-result"></div>
         <form id="save-form" hidden>
           <label for="finding-name">Finding title</label>
           <div class="save-row"><input id="finding-name" type="text" maxlength="120" autocomplete="off" required placeholder="Name this measurement"><button type="submit" class="accent">Save finding</button></div>
         </form>
         <div id="saved-actions" class="downloads" hidden>
           <button id="recompute" class="secondary" type="button">Reproduce</button><a id="evidence">Evidence ZIP</a>
+        </div>
+        <div id="aliquot-panel" hidden>
+          <label for="aliquot-packet">Repack packet · independent colorimeter codes</label>
+          <div class="save-row"><select id="aliquot-packet"></select><button id="aliquot-check" class="secondary" type="button">Check portions</button></div>
+          <details class="settings">
+            <summary>Enter actual raw reads instead</summary>
+            <label for="aliquot-reads">Raw reads JSON · scan_group, port, reads (first/last with dark_ADU, blank_ADU, aliquot_ADU, cell_length_cm, observed_seconds)</label>
+            <textarea id="aliquot-reads" spellcheck="false" rows="4" placeholder='{"scan_group":"fv19-c12","port":"L","reads":[{"aliquot":"first",...},{"aliquot":"last",...}]}'></textarea>
+          </details>
+          <div id="aliquot-result" class="summary"></div>
         </div>
       </section>
     </main>

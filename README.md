@@ -22,12 +22,22 @@ Open a teaching phantom in **Observations**, choose a primary original and opera
 | Correct alternating readout ghost | Open **Alternating readouts · drifting row phase**. View the independently calibrated phase correction, held navigator residual and corrected image. |
 | Correct signed encoding distortion | Open **Distortion phantom · positive phase encode**. View surveyed marker residual, supported inverse sampling and local folds. |
 | Complex multi-echo material separation | Open **Two sealed reservoirs · five complex echoes**. Use physical settings `{"fit_echoes":[0,1,2,3]}` to retain the final actual echo for an independent check. |
+| FV19 dual-chamber reading and two-echo witness review | Upload the six-echo `fv19-…-base` main scan and run **Complex multi-echo material separation** to list each chamber's compatible field/B-fraction branches. Pair it with its same-batch `k23` or `k67` two-echo original in **Dual-chamber two-echo witness review** to rank branches by the internal phase difference. |
 | Map actual signed phantom motion | Open the 0.12 m/s motion cartridge. Setting `{"maximum_possible_speed_m_s":0.4}` retains all credible velocity branches inside the declared physical range. |
 | Compare an independent phantom visit | Open both resolution phantom wide-band acquisitions individually. Choose the independently sampled wide-band return in **Independent original**. |
 
 Additional operations verify actual alternative phase-encoding directions, examine independent calibration transfer, recover an asymmetric partial Fourier acquisition, quantify field offsets and common physical frequencies, qualify ghost, contrast, uniformity and edge-spread measurements, and assess independently acquired motion and material changes. The maximum resource budgets are computed from actual arrays. Use a smaller operation window or parameter domain where an operation reports that its numerical budget is reached.
 
 Use **Save finding** to bind exact source identities, settings and numerical layers. **Saved findings** reopens that same result. **Reproduce** recomputes from stored originals. Evidence ZIPs retain exact source archives, arrays, masks, axes and report. **Restore evidence ZIP** verifies all file digests and recomputes the finding before adding it to the local library.
+
+## FV19 dual-chamber composition labels
+
+The `SR double reservoir FV19` teaching phantom holds two chambers whose six equally spaced echoes always admit two field/B-fraction explanations per chamber (the A/B swap ambiguity). The work card, the inert procedural captures and the independent colorimeter raw codes live in `data/constituent-label-inputs`; upload each ZIP with **Upload native capture**.
+
+- **Complex multi-echo material separation** on a `fv19-…-base` main scan adds the dual-chamber reading: per chamber, the work-card field range is scanned at 1 Hz (or finer with `{"chamber_field_step_hz":0.5}`) and every branch that explains the six echoes within relative complex residual 0.018 is listed with its B fraction.
+- **Dual-chamber two-echo witness review** pairs the main scan with its same-batch `k23` or `k67` original. Only the internal phase difference of the two echoes is compared (the trigger zero moved). Each chamber reports the original phases, the remaining compatible fractions and why; a unique compatible branch issues the B-fraction label. A wrong chamber, a wrong batch, unreadable echoes or two remaining explanations hold the chamber instead.
+- **Try listed off-shift timings** runs both listed receive timings under the same main scan and hands the duty officer the labelable chambers, remaining branches or insufficient-signal holds with the actual echo seconds. The unselected pair cannot certify the batch off-shift.
+- After **Save finding** on a labelling witness review, **Check portions** recomputes the independent colorimeter B fractions of the labelled chamber's first and last repackaged portions from `分装原始读数.csv` (`−ln((I−D)/(I0−D))/(1.16·L)`). Both must sit within 0.07 of the label to accept; one measured portion over the limit rejects; missing paired reads or mismatched provenance without a measured over-limit stay pending. Swap the packet and recheck anytime; raw reads can also be entered directly as JSON.
 
 ## Native input
 

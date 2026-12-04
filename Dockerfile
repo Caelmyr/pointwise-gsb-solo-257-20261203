@@ -5,6 +5,7 @@ COPY requirements.lock .
 RUN --mount=type=bind,target=/build-context,ro if test -d /build-context/.wheelhouse && find /build-context/.wheelhouse -name '*.whl' | grep -q .; then pip install --no-index --find-links=/build-context/.wheelhouse -r requirements.lock; else pip install --no-cache-dir -r requirements.lock; fi
 COPY spinraster ./spinraster
 COPY static ./static
+COPY data ./data
 RUN mkdir -p /data
 EXPOSE 8080
 HEALTHCHECK --interval=6s --timeout=3s --start-period=4s CMD ["python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2)"]

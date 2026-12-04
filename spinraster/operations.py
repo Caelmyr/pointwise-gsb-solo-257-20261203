@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import (acquisition_qa,coil_device,common_band,distortion,echo,echo_return,field_authority,fourier,geometry_grid,
+from . import (acquisition_qa,coil_device,common_band,constituent,distortion,echo,echo_return,field_authority,fourier,geometry_grid,
                motion_review,navigator,noise_spectrum,partial,quality,raw_replay,receiver,resolution,timing,velocity)
 from .layers import axis,index_axis,raster
 from .values import InputError,sample_at
@@ -191,6 +191,22 @@ def opposing(capture,options,other):
     return View(layers,result.report,counted(result.common.sum(),'shared corrected pixels'))
 
 
+def _chamber_map(capture,fill=None):
+    regions=np.zeros(capture.shape)
+    values=np.zeros(capture.shape)
+    for index,chamber in enumerate(('L','R'),start=1):
+        mask=constituent.chamber_mask(capture,chamber)
+        regions[mask]=index
+        if fill is not None:
+            values[mask]=fill.get(chamber,0.)
+    return regions,values,regions>0
+
+
+def _region_layer(capture,regions,inside):
+    return raster('chamber-regions','FV19 work-card chamber regions','class',regions,inside,*xy_axes(capture),'blue',
+                  layer_type='status',extent=(0,2))
+
+
 def material(capture,options,other):
     outcome=echo.composition(capture,options)
     xy=xy_axes(capture)
@@ -206,7 +222,34 @@ def material(capture,options,other):
                    outcome.alias_possible,*xy,'balance'),
             raster('held-original-echo','Independent withheld complex echo error','fraction',
                    outcome.withheld_error,outcome.withheld_support,*xy,'spectrum'))
-    return View(layers,outcome.report,counted(valid.sum(),'qualified mixture pixels'))
+    details=outcome.report
+    if constituent.is_fv19(capture):
+        dual=constituent.main_scan_reading(capture,options)
+        counts={chamber:float(len(entry['branches'])) for chamber,entry in dual['chambers'].items()}
+        regions,branch_count,inside=_chamber_map(capture,counts)
+        layers=layers+(_region_layer(capture,regions,inside),
+                       raster('chamber-branch-count','Compatible work-card branches per chamber','branches',
+                              branch_count,inside,*xy,'spectrum',layer_type='status'))
+        details=details|{'dual_chamber':dual}
+    return View(layers,details,counted(valid.sum(),'qualified mixture pixels'))
+
+
+def material_chamber_witness(capture,options,other):
+    review=constituent.review_pair(capture,other,options)
+    codes={chamber:float(constituent.OUTCOME_CODES[entry['outcome']]) for chamber,entry in review['chambers'].items()}
+    medians={chamber:min(entry['witness_median_magnitude_per_echo']) if entry.get('witness_median_magnitude_per_echo') else 0.
+             for chamber,entry in review['chambers'].items()}
+    xy=xy_axes(capture)
+    regions,outcomes,inside=_chamber_map(capture,codes)
+    _,floor,_=_chamber_map(capture,medians)
+    evaluated={chamber:1. if entry.get('witness_median_magnitude_per_echo') else 0. for chamber,entry in review['chambers'].items()}
+    _,seen,_=_chamber_map(capture,evaluated)
+    layers=(_region_layer(capture,regions,inside),
+            raster('chamber-witness-outcome','Two-echo witness chamber outcome','status',outcomes,inside,*xy,'status',
+                   layer_type='status',extent=(0,max(constituent.OUTCOME_CODES.values()))),
+            raster('witness-echo-median','Weaker witness echo median magnitude in chamber','receiver units',
+                   floor,inside&(seen>0),*xy,'spectrum'))
+    return View(layers,{'dual_chamber_witness':review},counted(review['chambers_with_unique_label'],'chambers with unique composition label'))
 
 
 def mono_decay(capture,options,other):
@@ -574,6 +617,7 @@ OPERATIONS={step.id:step for step in (
     Operation('distortion','Correct signed encoding distortion','Reconstruction','Use the actual field and independent calibrated geometry to remap supported pixels.',corrected_geometry),
     Operation('opposing-encoding','Verify opposing corrected encoding','Review','Compare independently measured positive and negative phase directions.',opposing,True),
     Operation('material','Complex multi-echo material separation','Quantitate','Separate two known resonances with a shared field offset, actual timing and held out test.',material),
+    Operation('material-chamber-witness','Dual-chamber two-echo witness review','Review','Rank FV19 chamber field/fraction branches by the paired two-echo original internal phase difference.',material_chamber_witness,True),
     Operation('apparent-decay','Measure apparent single-component decay','Quantitate','Fit the observed magnitude after qualifying selected independent echo rows.',mono_decay),
     Operation('signed-motion','Map actual signed phantom motion','Quantitate','Recover relative motion phase, wrap alternatives and observed speed uncertainty.',motion),
     Operation('motion-pair','Verify two independent motion encodings','Review','Accept a physical velocity only if the original phases constrain one common branch.',motion_pair,True),

@@ -74,6 +74,21 @@ main { display:grid; gap:16px; min-width:0; }
 .fact span { display:block; color:var(--muted); line-height:1.25; margin-top:5px; font-size:10px; }
 .save-row { align-items:stretch; }
 .save-row input { flex:1 1 150px; }
+#chambers,#shift-result { display:grid; gap:10px; margin:5px 0 12px; }
+#chambers:empty,#shift-result:empty { display:none; }
+.chamber-card { border:1px solid #324652; border-radius:8px; padding:10px 12px; background:#16222c; }
+.chamber-card h3 { margin:0 0 6px; font-size:13px; letter-spacing:-.02em; }
+.chamber-card table { width:100%; border-collapse:collapse; font:11px ui-monospace,monospace; }
+.chamber-card th,.chamber-card td { text-align:right; padding:3px 6px; border-bottom:1px solid #26363f; }
+.chamber-card th:first-child,.chamber-card td:first-child { text-align:left; }
+.chamber-card th { color:var(--muted); font-weight:400; }
+.chamber-note { color:var(--muted); font-size:11px; line-height:1.45; margin:6px 0 0; }
+.outcome-label { color:var(--bright); font-weight:600; }
+.outcome-held { color:#f0a56a; font-weight:600; }
+.verdict { font:600 13px ui-monospace,monospace; }
+.verdict.accept { color:var(--bright); }
+.verdict.reject { color:#f08a6a; }
+.verdict.pending { color:#f0c56a; }
 .toast { position:fixed; bottom:20px; right:20px; z-index:5; padding:12px 15px; max-width:min(550px,calc(100vw - 40px)); background:#283f48; border:1px solid #608081; border-radius:8px; box-shadow:0 20px 45px #0007; font-size:13px; }
 .toast.error { border-color:#b97e68; background:#522f30; }
 dialog { color:var(--text); background:var(--panel); width:min(575px,calc(100vw - 32px)); border:1px solid #495b66; padding:18px; border-radius:12px; }
